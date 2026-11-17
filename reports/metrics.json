@@ -1,0 +1,1130 @@
+{
+  "synthetic_demo_data": true,
+  "data_rows": 20000,
+  "zero_day_durations_floored_to_one_day_for_modeling": 0,
+  "time_split": {
+    "train_years": [
+      2010,
+      2011
+    ],
+    "test_years": [
+      2012
+    ],
+    "test_start_year": 2012,
+    "train_rows": 13443,
+    "test_rows": 6557,
+    "inner_validation_years": [
+      2011
+    ]
+  },
+  "best_model": "random_survival_forest",
+  "selection_metric": "inner-validation Harrell C-index",
+  "validation_harrell_c_index": {
+    "kaplan_meier": 0.5,
+    "cox_ph": 0.5056560884563487,
+    "random_survival_forest": 0.5058026680544709,
+    "xgboost_aft": 0.4992335396215948
+  },
+  "cox_penalizer_search": [
+    {
+      "penalizer": 0.01,
+      "validation_harrell_c_index": 0.5050874266910894
+    },
+    {
+      "penalizer": 0.1,
+      "validation_harrell_c_index": 0.5051578559192585
+    },
+    {
+      "penalizer": 1.0,
+      "validation_harrell_c_index": 0.5056560884563487
+    }
+  ],
+  "cox_selected_penalizer": 1.0,
+  "cox_ph_assumption_report": "/workspaces/JusticeClock-Indian-Court-Case-Delay-Predictor/reports/cox_ph_assumption_check.txt",
+  "cox_hazard_ratios": "/workspaces/JusticeClock-Indian-Court-Case-Delay-Predictor/reports/cox_hazard_ratios.csv",
+  "shap_importance": "/workspaces/JusticeClock-Indian-Court-Case-Delay-Predictor/reports/shap_importance.csv",
+  "shap_explanations": "/workspaces/JusticeClock-Indian-Court-Case-Delay-Predictor/reports/shap_explanations.json",
+  "model_artifact": "/workspaces/JusticeClock-Indian-Court-Case-Delay-Predictor/models/best_survival_model.joblib",
+  "xgboost_explanation_model_artifact": "/workspaces/JusticeClock-Indian-Court-Case-Delay-Predictor/models/xgboost_aft_explanation_model.joblib",
+  "models": {
+    "kaplan_meier": {
+      "harrell_c_index": 0.5,
+      "uno_c_index": 0.5,
+      "integrated_brier_score": 0.18590248414728444,
+      "calibration_mean_absolute_gap": 0.006857422618892518,
+      "calibration_in_the_large": [
+        {
+          "horizon_years": 1,
+          "mean_predicted_resolution": 0.05846909172059778,
+          "km_observed_resolution": 0.058715876162879654,
+          "absolute_gap": 0.0002467844422818777
+        },
+        {
+          "horizon_years": 2,
+          "mean_predicted_resolution": 0.262590195640854,
+          "km_observed_resolution": 0.2667378374256514,
+          "absolute_gap": 0.0041476417847973734
+        },
+        {
+          "horizon_years": 3,
+          "mean_predicted_resolution": 0.43554266160827204,
+          "km_observed_resolution": 0.4360225712978498,
+          "absolute_gap": 0.00047990968957778435
+        }
+      ],
+      "calibration_bins": [
+        {
+          "horizon_years": 1,
+          "bin": 1,
+          "n_cases": 656,
+          "mean_predicted_resolution": 0.05846909172059778,
+          "km_observed_resolution": 0.056402439024389794,
+          "absolute_gap": 0.0020666526962079823
+        },
+        {
+          "horizon_years": 1,
+          "bin": 2,
+          "n_cases": 656,
+          "mean_predicted_resolution": 0.05846909172059778,
+          "km_observed_resolution": 0.06402439024390227,
+          "absolute_gap": 0.005555298523304497
+        },
+        {
+          "horizon_years": 1,
+          "bin": 3,
+          "n_cases": 656,
+          "mean_predicted_resolution": 0.05846909172059778,
+          "km_observed_resolution": 0.059451219512194564,
+          "absolute_gap": 0.0009821277915967874
+        },
+        {
+          "horizon_years": 1,
+          "bin": 4,
+          "n_cases": 656,
+          "mean_predicted_resolution": 0.05846909172059778,
+          "km_observed_resolution": 0.06402439024390227,
+          "absolute_gap": 0.005555298523304497
+        },
+        {
+          "horizon_years": 1,
+          "bin": 5,
+          "n_cases": 656,
+          "mean_predicted_resolution": 0.05846909172059778,
+          "km_observed_resolution": 0.050304878048780144,
+          "absolute_gap": 0.008164213671817633
+        },
+        {
+          "horizon_years": 1,
+          "bin": 6,
+          "n_cases": 656,
+          "mean_predicted_resolution": 0.05846909172059778,
+          "km_observed_resolution": 0.057926829268292734,
+          "absolute_gap": 0.0005422624523050423
+        },
+        {
+          "horizon_years": 1,
+          "bin": 7,
+          "n_cases": 656,
+          "mean_predicted_resolution": 0.05846909172059778,
+          "km_observed_resolution": 0.056402439024389794,
+          "absolute_gap": 0.0020666526962079823
+        },
+        {
+          "horizon_years": 1,
+          "bin": 8,
+          "n_cases": 655,
+          "mean_predicted_resolution": 0.058469091720597784,
+          "km_observed_resolution": 0.054961832061068416,
+          "absolute_gap": 0.0035072596595293673
+        },
+        {
+          "horizon_years": 1,
+          "bin": 9,
+          "n_cases": 655,
+          "mean_predicted_resolution": 0.058469091720597784,
+          "km_observed_resolution": 0.06106870229007644,
+          "absolute_gap": 0.002599610569478654
+        },
+        {
+          "horizon_years": 1,
+          "bin": 10,
+          "n_cases": 655,
+          "mean_predicted_resolution": 0.058469091720597784,
+          "km_observed_resolution": 0.0625954198473282,
+          "absolute_gap": 0.0041263281267304094
+        },
+        {
+          "horizon_years": 2,
+          "bin": 1,
+          "n_cases": 656,
+          "mean_predicted_resolution": 0.262590195640854,
+          "km_observed_resolution": 0.25762195121951204,
+          "absolute_gap": 0.004968244421341972
+        },
+        {
+          "horizon_years": 2,
+          "bin": 2,
+          "n_cases": 656,
+          "mean_predicted_resolution": 0.262590195640854,
+          "km_observed_resolution": 0.2560975609756092,
+          "absolute_gap": 0.006492634665244801
+        },
+        {
+          "horizon_years": 2,
+          "bin": 3,
+          "n_cases": 656,
+          "mean_predicted_resolution": 0.262590195640854,
+          "km_observed_resolution": 0.2484756097560975,
+          "absolute_gap": 0.014114585884756503
+        },
+        {
+          "horizon_years": 2,
+          "bin": 4,
+          "n_cases": 656,
+          "mean_predicted_resolution": 0.262590195640854,
+          "km_observed_resolution": 0.2728658536585361,
+          "absolute_gap": 0.010275658017682099
+        },
+        {
+          "horizon_years": 2,
+          "bin": 5,
+          "n_cases": 656,
+          "mean_predicted_resolution": 0.262590195640854,
+          "km_observed_resolution": 0.27743902439024337,
+          "absolute_gap": 0.014848828749389364
+        },
+        {
+          "horizon_years": 2,
+          "bin": 6,
+          "n_cases": 656,
+          "mean_predicted_resolution": 0.262590195640854,
+          "km_observed_resolution": 0.2652439024390242,
+          "absolute_gap": 0.0026537067981701745
+        },
+        {
+          "horizon_years": 2,
+          "bin": 7,
+          "n_cases": 656,
+          "mean_predicted_resolution": 0.262590195640854,
+          "km_observed_resolution": 0.2606707317073167,
+          "absolute_gap": 0.0019194639335373131
+        },
+        {
+          "horizon_years": 2,
+          "bin": 8,
+          "n_cases": 655,
+          "mean_predicted_resolution": 0.262590195640854,
+          "km_observed_resolution": 0.27786259541984737,
+          "absolute_gap": 0.015272399778993362
+        },
+        {
+          "horizon_years": 2,
+          "bin": 9,
+          "n_cases": 655,
+          "mean_predicted_resolution": 0.262590195640854,
+          "km_observed_resolution": 0.2854961832061065,
+          "absolute_gap": 0.022905987565252472
+        },
+        {
+          "horizon_years": 2,
+          "bin": 10,
+          "n_cases": 655,
+          "mean_predicted_resolution": 0.262590195640854,
+          "km_observed_resolution": 0.265648854961832,
+          "absolute_gap": 0.0030586593209779855
+        },
+        {
+          "horizon_years": 3,
+          "bin": 1,
+          "n_cases": 656,
+          "mean_predicted_resolution": 0.43554266160827193,
+          "km_observed_resolution": 0.4298780487804874,
+          "absolute_gap": 0.005664612827784521
+        },
+        {
+          "horizon_years": 3,
+          "bin": 2,
+          "n_cases": 656,
+          "mean_predicted_resolution": 0.43554266160827193,
+          "km_observed_resolution": 0.41615853658536583,
+          "absolute_gap": 0.019384125022906096
+        },
+        {
+          "horizon_years": 3,
+          "bin": 3,
+          "n_cases": 656,
+          "mean_predicted_resolution": 0.43554266160827193,
+          "km_observed_resolution": 0.4359756097560975,
+          "absolute_gap": 0.00043294814782557367
+        },
+        {
+          "horizon_years": 3,
+          "bin": 4,
+          "n_cases": 656,
+          "mean_predicted_resolution": 0.43554266160827193,
+          "km_observed_resolution": 0.4496951219512195,
+          "absolute_gap": 0.014152460342947593
+        },
+        {
+          "horizon_years": 3,
+          "bin": 5,
+          "n_cases": 656,
+          "mean_predicted_resolution": 0.43554266160827193,
+          "km_observed_resolution": 0.44359756097560954,
+          "absolute_gap": 0.008054899367337609
+        },
+        {
+          "horizon_years": 3,
+          "bin": 6,
+          "n_cases": 656,
+          "mean_predicted_resolution": 0.43554266160827193,
+          "km_observed_resolution": 0.4496951219512195,
+          "absolute_gap": 0.014152460342947593
+        },
+        {
+          "horizon_years": 3,
+          "bin": 7,
+          "n_cases": 656,
+          "mean_predicted_resolution": 0.43554266160827193,
+          "km_observed_resolution": 0.4329268292682926,
+          "absolute_gap": 0.002615832339979307
+        },
+        {
+          "horizon_years": 3,
+          "bin": 8,
+          "n_cases": 655,
+          "mean_predicted_resolution": 0.435542661608272,
+          "km_observed_resolution": 0.4305343511450378,
+          "absolute_gap": 0.005008310463234189
+        },
+        {
+          "horizon_years": 3,
+          "bin": 9,
+          "n_cases": 655,
+          "mean_predicted_resolution": 0.435542661608272,
+          "km_observed_resolution": 0.433587786259542,
+          "absolute_gap": 0.001954875348730012
+        },
+        {
+          "horizon_years": 3,
+          "bin": 10,
+          "n_cases": 655,
+          "mean_predicted_resolution": 0.435542661608272,
+          "km_observed_resolution": 0.43816793893129735,
+          "absolute_gap": 0.0026252773230253657
+        }
+      ]
+    },
+    "cox_ph": {
+      "harrell_c_index": 0.5009885981437822,
+      "uno_c_index": 0.5009885981437822,
+      "integrated_brier_score": 0.1855126495612042,
+      "calibration_mean_absolute_gap": 0.016108144693631445,
+      "calibration_in_the_large": [
+        {
+          "horizon_years": 1,
+          "mean_predicted_resolution": 0.0615406312569317,
+          "km_observed_resolution": 0.058715876162879654,
+          "absolute_gap": 0.002824755094052042
+        },
+        {
+          "horizon_years": 2,
+          "mean_predicted_resolution": 0.27454141819819955,
+          "km_observed_resolution": 0.2667378374256514,
+          "absolute_gap": 0.007803580772548169
+        },
+        {
+          "horizon_years": 3,
+          "mean_predicted_resolution": 0.4527030713737024,
+          "km_observed_resolution": 0.4360225712978498,
+          "absolute_gap": 0.01668050007585259
+        }
+      ],
+      "calibration_bins": [
+        {
+          "horizon_years": 1,
+          "bin": 1,
+          "n_cases": 656,
+          "mean_predicted_resolution": 0.057919038955789814,
+          "km_observed_resolution": 0.056402439024389794,
+          "absolute_gap": 0.00151659993140002
+        },
+        {
+          "horizon_years": 1,
+          "bin": 2,
+          "n_cases": 656,
+          "mean_predicted_resolution": 0.0593352067291195,
+          "km_observed_resolution": 0.07012195121951148,
+          "absolute_gap": 0.010786744490391978
+        },
+        {
+          "horizon_years": 1,
+          "bin": 3,
+          "n_cases": 656,
+          "mean_predicted_resolution": 0.060091335535630716,
+          "km_observed_resolution": 0.04420731707317016,
+          "absolute_gap": 0.015884018462460556
+        },
+        {
+          "horizon_years": 1,
+          "bin": 4,
+          "n_cases": 656,
+          "mean_predicted_resolution": 0.06073278092505469,
+          "km_observed_resolution": 0.07469512195121908,
+          "absolute_gap": 0.013962341026164386
+        },
+        {
+          "horizon_years": 1,
+          "bin": 5,
+          "n_cases": 656,
+          "mean_predicted_resolution": 0.06132092800524201,
+          "km_observed_resolution": 0.056402439024389794,
+          "absolute_gap": 0.0049184889808522175
+        },
+        {
+          "horizon_years": 1,
+          "bin": 6,
+          "n_cases": 656,
+          "mean_predicted_resolution": 0.061872037500031306,
+          "km_observed_resolution": 0.06249999999999989,
+          "absolute_gap": 0.0006279624999685832
+        },
+        {
+          "horizon_years": 1,
+          "bin": 7,
+          "n_cases": 656,
+          "mean_predicted_resolution": 0.062422613041672334,
+          "km_observed_resolution": 0.056402439024389794,
+          "absolute_gap": 0.00602017401728254
+        },
+        {
+          "horizon_years": 1,
+          "bin": 8,
+          "n_cases": 655,
+          "mean_predicted_resolution": 0.06300840693268975,
+          "km_observed_resolution": 0.05190839694656468,
+          "absolute_gap": 0.011100009986125065
+        },
+        {
+          "horizon_years": 1,
+          "bin": 9,
+          "n_cases": 655,
+          "mean_predicted_resolution": 0.06371129393084526,
+          "km_observed_resolution": 0.06106870229007644,
+          "absolute_gap": 0.0026425916407688266
+        },
+        {
+          "horizon_years": 1,
+          "bin": 10,
+          "n_cases": 655,
+          "mean_predicted_resolution": 0.06500349617065525,
+          "km_observed_resolution": 0.05343511450381622,
+          "absolute_gap": 0.011568381666839031
+        },
+        {
+          "horizon_years": 2,
+          "bin": 1,
+          "n_cases": 656,
+          "mean_predicted_resolution": 0.26031219202054606,
+          "km_observed_resolution": 0.25762195121951204,
+          "absolute_gap": 0.0026902408010340273
+        },
+        {
+          "horizon_years": 2,
+          "bin": 2,
+          "n_cases": 656,
+          "mean_predicted_resolution": 0.26591941184823553,
+          "km_observed_resolution": 0.28353658536585336,
+          "absolute_gap": 0.017617173517617823
+        },
+        {
+          "horizon_years": 2,
+          "bin": 3,
+          "n_cases": 656,
+          "mean_predicted_resolution": 0.2688969458593877,
+          "km_observed_resolution": 0.24695121951219456,
+          "absolute_gap": 0.021945726347193162
+        },
+        {
+          "horizon_years": 2,
+          "bin": 4,
+          "n_cases": 656,
+          "mean_predicted_resolution": 0.2714150653641479,
+          "km_observed_resolution": 0.2789634146341463,
+          "absolute_gap": 0.007548349269998422
+        },
+        {
+          "horizon_years": 2,
+          "bin": 5,
+          "n_cases": 656,
+          "mean_predicted_resolution": 0.2737179136379809,
+          "km_observed_resolution": 0.26829268292682895,
+          "absolute_gap": 0.005425230711151974
+        },
+        {
+          "horizon_years": 2,
+          "bin": 6,
+          "n_cases": 656,
+          "mean_predicted_resolution": 0.27587037654111746,
+          "km_observed_resolution": 0.286585365853658,
+          "absolute_gap": 0.010714989312540557
+        },
+        {
+          "horizon_years": 2,
+          "bin": 7,
+          "n_cases": 656,
+          "mean_predicted_resolution": 0.2780156094967271,
+          "km_observed_resolution": 0.3079268292682922,
+          "absolute_gap": 0.02991121977156508
+        },
+        {
+          "horizon_years": 2,
+          "bin": 8,
+          "n_cases": 655,
+          "mean_predicted_resolution": 0.28029242300985974,
+          "km_observed_resolution": 0.2534351145038164,
+          "absolute_gap": 0.026857308506043343
+        },
+        {
+          "horizon_years": 2,
+          "bin": 9,
+          "n_cases": 655,
+          "mean_predicted_resolution": 0.2830166170138449,
+          "km_observed_resolution": 0.24885496183206113,
+          "absolute_gap": 0.03416165518178377
+        },
+        {
+          "horizon_years": 2,
+          "bin": 10,
+          "n_cases": 655,
+          "mean_predicted_resolution": 0.2879998293468185,
+          "km_observed_resolution": 0.23511450381679388,
+          "absolute_gap": 0.05288532553002462
+        },
+        {
+          "horizon_years": 3,
+          "bin": 1,
+          "n_cases": 656,
+          "mean_predicted_resolution": 0.43241421964718957,
+          "km_observed_resolution": 0.4329268292682926,
+          "absolute_gap": 0.0005126096211030551
+        },
+        {
+          "horizon_years": 3,
+          "bin": 2,
+          "n_cases": 656,
+          "mean_predicted_resolution": 0.44047670768794933,
+          "km_observed_resolution": 0.42835365853658525,
+          "absolute_gap": 0.012123049151364085
+        },
+        {
+          "horizon_years": 3,
+          "bin": 3,
+          "n_cases": 656,
+          "mean_predicted_resolution": 0.4447324579859241,
+          "km_observed_resolution": 0.4314024390243898,
+          "absolute_gap": 0.013330018961534296
+        },
+        {
+          "horizon_years": 3,
+          "bin": 4,
+          "n_cases": 656,
+          "mean_predicted_resolution": 0.4483193922839639,
+          "km_observed_resolution": 0.44054878048780444,
+          "absolute_gap": 0.0077706117961594545
+        },
+        {
+          "horizon_years": 3,
+          "bin": 5,
+          "n_cases": 656,
+          "mean_predicted_resolution": 0.4515902899313196,
+          "km_observed_resolution": 0.4329268292682926,
+          "absolute_gap": 0.018663460663026987
+        },
+        {
+          "horizon_years": 3,
+          "bin": 6,
+          "n_cases": 656,
+          "mean_predicted_resolution": 0.4546392576543523,
+          "km_observed_resolution": 0.4679878048780487,
+          "absolute_gap": 0.013348547223696383
+        },
+        {
+          "horizon_years": 3,
+          "bin": 7,
+          "n_cases": 656,
+          "mean_predicted_resolution": 0.45767002440776017,
+          "km_observed_resolution": 0.45731707317073156,
+          "absolute_gap": 0.0003529512370286092
+        },
+        {
+          "horizon_years": 3,
+          "bin": 8,
+          "n_cases": 655,
+          "mean_predicted_resolution": 0.4608779811831295,
+          "km_observed_resolution": 0.4213740458015266,
+          "absolute_gap": 0.039503935381602906
+        },
+        {
+          "horizon_years": 3,
+          "bin": 9,
+          "n_cases": 655,
+          "mean_predicted_resolution": 0.4647043985654585,
+          "km_observed_resolution": 0.433587786259542,
+          "absolute_gap": 0.031116612305916502
+        },
+        {
+          "horizon_years": 3,
+          "bin": 10,
+          "n_cases": 655,
+          "mean_predicted_resolution": 0.4716656472144313,
+          "km_observed_resolution": 0.41374045801526704,
+          "absolute_gap": 0.057925189199164284
+        }
+      ]
+    },
+    "random_survival_forest": {
+      "harrell_c_index": 0.5026918229695633,
+      "uno_c_index": 0.5026918229695633,
+      "integrated_brier_score": 0.18614293014129563,
+      "calibration_mean_absolute_gap": 0.01956889701163815,
+      "calibration_in_the_large": [
+        {
+          "horizon_years": 1,
+          "mean_predicted_resolution": 0.060769193088559874,
+          "km_observed_resolution": 0.058715876162879654,
+          "absolute_gap": 0.0020533169256802195
+        },
+        {
+          "horizon_years": 2,
+          "mean_predicted_resolution": 0.2713365602273282,
+          "km_observed_resolution": 0.2667378374256514,
+          "absolute_gap": 0.0045987228016768356
+        },
+        {
+          "horizon_years": 3,
+          "mean_predicted_resolution": 0.4475459987698549,
+          "km_observed_resolution": 0.4360225712978498,
+          "absolute_gap": 0.011523427472005077
+        }
+      ],
+      "calibration_bins": [
+        {
+          "horizon_years": 1,
+          "bin": 1,
+          "n_cases": 656,
+          "mean_predicted_resolution": 0.04536170666849958,
+          "km_observed_resolution": 0.04420731707317016,
+          "absolute_gap": 0.0011543895953294164
+        },
+        {
+          "horizon_years": 1,
+          "bin": 2,
+          "n_cases": 656,
+          "mean_predicted_resolution": 0.05098790652203228,
+          "km_observed_resolution": 0.060975609756097504,
+          "absolute_gap": 0.009987703234065226
+        },
+        {
+          "horizon_years": 1,
+          "bin": 3,
+          "n_cases": 656,
+          "mean_predicted_resolution": 0.054101509474138165,
+          "km_observed_resolution": 0.053353658536584914,
+          "absolute_gap": 0.0007478509375532516
+        },
+        {
+          "horizon_years": 1,
+          "bin": 4,
+          "n_cases": 656,
+          "mean_predicted_resolution": 0.05656276995386787,
+          "km_observed_resolution": 0.056402439024389794,
+          "absolute_gap": 0.00016033092947807803
+        },
+        {
+          "horizon_years": 1,
+          "bin": 5,
+          "n_cases": 656,
+          "mean_predicted_resolution": 0.058896475654319734,
+          "km_observed_resolution": 0.06249999999999989,
+          "absolute_gap": 0.003603524345680155
+        },
+        {
+          "horizon_years": 1,
+          "bin": 6,
+          "n_cases": 656,
+          "mean_predicted_resolution": 0.06138659452737541,
+          "km_observed_resolution": 0.060975609756097504,
+          "absolute_gap": 0.0004109847712779058
+        },
+        {
+          "horizon_years": 1,
+          "bin": 7,
+          "n_cases": 656,
+          "mean_predicted_resolution": 0.06393344758010147,
+          "km_observed_resolution": 0.060975609756097504,
+          "absolute_gap": 0.002957837824003967
+        },
+        {
+          "horizon_years": 1,
+          "bin": 8,
+          "n_cases": 655,
+          "mean_predicted_resolution": 0.06699729521532846,
+          "km_observed_resolution": 0.07175572519083928,
+          "absolute_gap": 0.0047584299755108195
+        },
+        {
+          "horizon_years": 1,
+          "bin": 9,
+          "n_cases": 655,
+          "mean_predicted_resolution": 0.07091130538141226,
+          "km_observed_resolution": 0.05801526717557204,
+          "absolute_gap": 0.012896038205840218
+        },
+        {
+          "horizon_years": 1,
+          "bin": 10,
+          "n_cases": 655,
+          "mean_predicted_resolution": 0.07860506333026339,
+          "km_observed_resolution": 0.05801526717557204,
+          "absolute_gap": 0.02058979615469135
+        },
+        {
+          "horizon_years": 2,
+          "bin": 1,
+          "n_cases": 656,
+          "mean_predicted_resolution": 0.23516780018724157,
+          "km_observed_resolution": 0.26219512195121886,
+          "absolute_gap": 0.02702732176397729
+        },
+        {
+          "horizon_years": 2,
+          "bin": 2,
+          "n_cases": 656,
+          "mean_predicted_resolution": 0.249227043865451,
+          "km_observed_resolution": 0.2606707317073167,
+          "absolute_gap": 0.011443687841865696
+        },
+        {
+          "horizon_years": 2,
+          "bin": 3,
+          "n_cases": 656,
+          "mean_predicted_resolution": 0.2567010905015116,
+          "km_observed_resolution": 0.3018292682926824,
+          "absolute_gap": 0.04512817779117084
+        },
+        {
+          "horizon_years": 2,
+          "bin": 4,
+          "n_cases": 656,
+          "mean_predicted_resolution": 0.262344658800456,
+          "km_observed_resolution": 0.2804878048780488,
+          "absolute_gap": 0.01814314607759282
+        },
+        {
+          "horizon_years": 2,
+          "bin": 5,
+          "n_cases": 656,
+          "mean_predicted_resolution": 0.2678272933107866,
+          "km_observed_resolution": 0.28353658536585336,
+          "absolute_gap": 0.01570929205506677
+        },
+        {
+          "horizon_years": 2,
+          "bin": 6,
+          "n_cases": 656,
+          "mean_predicted_resolution": 0.27340881677950185,
+          "km_observed_resolution": 0.23323170731707288,
+          "absolute_gap": 0.04017710946242897
+        },
+        {
+          "horizon_years": 2,
+          "bin": 7,
+          "n_cases": 656,
+          "mean_predicted_resolution": 0.27942836894063905,
+          "km_observed_resolution": 0.2560975609756092,
+          "absolute_gap": 0.023330807965029843
+        },
+        {
+          "horizon_years": 2,
+          "bin": 8,
+          "n_cases": 655,
+          "mean_predicted_resolution": 0.2860598870118043,
+          "km_observed_resolution": 0.27786259541984737,
+          "absolute_gap": 0.008197291591956923
+        },
+        {
+          "horizon_years": 2,
+          "bin": 9,
+          "n_cases": 655,
+          "mean_predicted_resolution": 0.2939548230468421,
+          "km_observed_resolution": 0.2534351145038164,
+          "absolute_gap": 0.04051970854302572
+        },
+        {
+          "horizon_years": 2,
+          "bin": 10,
+          "n_cases": 655,
+          "mean_predicted_resolution": 0.30936070662172876,
+          "km_observed_resolution": 0.25801526717557244,
+          "absolute_gap": 0.05134543944615633
+        },
+        {
+          "horizon_years": 3,
+          "bin": 1,
+          "n_cases": 656,
+          "mean_predicted_resolution": 0.39695309072255436,
+          "km_observed_resolution": 0.44359756097560954,
+          "absolute_gap": 0.04664447025305518
+        },
+        {
+          "horizon_years": 3,
+          "bin": 2,
+          "n_cases": 656,
+          "mean_predicted_resolution": 0.41776136823801957,
+          "km_observed_resolution": 0.417682926829268,
+          "absolute_gap": 7.84414087515728e-05
+        },
+        {
+          "horizon_years": 3,
+          "bin": 3,
+          "n_cases": 656,
+          "mean_predicted_resolution": 0.427628222149111,
+          "km_observed_resolution": 0.44207317073170727,
+          "absolute_gap": 0.014444948582596262
+        },
+        {
+          "horizon_years": 3,
+          "bin": 4,
+          "n_cases": 656,
+          "mean_predicted_resolution": 0.43639317787358234,
+          "km_observed_resolution": 0.44207317073170727,
+          "absolute_gap": 0.005679992858124927
+        },
+        {
+          "horizon_years": 3,
+          "bin": 5,
+          "n_cases": 656,
+          "mean_predicted_resolution": 0.4441783810707403,
+          "km_observed_resolution": 0.4222560975609754,
+          "absolute_gap": 0.02192228350976494
+        },
+        {
+          "horizon_years": 3,
+          "bin": 6,
+          "n_cases": 656,
+          "mean_predicted_resolution": 0.4515753621998393,
+          "km_observed_resolution": 0.42378048780487765,
+          "absolute_gap": 0.027794874394961644
+        },
+        {
+          "horizon_years": 3,
+          "bin": 7,
+          "n_cases": 656,
+          "mean_predicted_resolution": 0.4593404956276262,
+          "km_observed_resolution": 0.434451219512195,
+          "absolute_gap": 0.02488927611543118
+        },
+        {
+          "horizon_years": 3,
+          "bin": 8,
+          "n_cases": 655,
+          "mean_predicted_resolution": 0.46740021708047885,
+          "km_observed_resolution": 0.4564885496183205,
+          "absolute_gap": 0.010911667462158325
+        },
+        {
+          "horizon_years": 3,
+          "bin": 9,
+          "n_cases": 655,
+          "mean_predicted_resolution": 0.4777315214044035,
+          "km_observed_resolution": 0.43816793893129735,
+          "absolute_gap": 0.03956358247310615
+        },
+        {
+          "horizon_years": 3,
+          "bin": 10,
+          "n_cases": 655,
+          "mean_predicted_resolution": 0.4966492839940377,
+          "km_observed_resolution": 0.4396946564885492,
+          "absolute_gap": 0.056954627505488464
+        }
+      ]
+    },
+    "xgboost_aft": {
+      "harrell_c_index": 0.503319854263632,
+      "uno_c_index": 0.503319854263632,
+      "integrated_brier_score": 0.19543451853564284,
+      "calibration_mean_absolute_gap": 0.06115240611595792,
+      "calibration_in_the_large": [
+        {
+          "horizon_years": 1,
+          "mean_predicted_resolution": 0.07766433305133058,
+          "km_observed_resolution": 0.058715876162879654,
+          "absolute_gap": 0.018948456888450926
+        },
+        {
+          "horizon_years": 2,
+          "mean_predicted_resolution": 0.22678478764798338,
+          "km_observed_resolution": 0.2667378374256514,
+          "absolute_gap": 0.039953049777668004
+        },
+        {
+          "horizon_years": 3,
+          "mean_predicted_resolution": 0.36052406003683174,
+          "km_observed_resolution": 0.4360225712978498,
+          "absolute_gap": 0.07549851126101809
+        }
+      ],
+      "calibration_bins": [
+        {
+          "horizon_years": 1,
+          "bin": 1,
+          "n_cases": 656,
+          "mean_predicted_resolution": 0.02823619041417539,
+          "km_observed_resolution": 0.04115853658536506,
+          "absolute_gap": 0.012922346171189668
+        },
+        {
+          "horizon_years": 1,
+          "bin": 2,
+          "n_cases": 656,
+          "mean_predicted_resolution": 0.038647680191709805,
+          "km_observed_resolution": 0.039634146341462895,
+          "absolute_gap": 0.0009864661497530902
+        },
+        {
+          "horizon_years": 1,
+          "bin": 3,
+          "n_cases": 656,
+          "mean_predicted_resolution": 0.04639868277645058,
+          "km_observed_resolution": 0.07317073170731647,
+          "absolute_gap": 0.02677204893086589
+        },
+        {
+          "horizon_years": 1,
+          "bin": 4,
+          "n_cases": 656,
+          "mean_predicted_resolution": 0.05536897626839795,
+          "km_observed_resolution": 0.054878048780487076,
+          "absolute_gap": 0.0004909274879108735
+        },
+        {
+          "horizon_years": 1,
+          "bin": 5,
+          "n_cases": 656,
+          "mean_predicted_resolution": 0.06643415883787655,
+          "km_observed_resolution": 0.0716463414634142,
+          "absolute_gap": 0.005212182625537645
+        },
+        {
+          "horizon_years": 1,
+          "bin": 6,
+          "n_cases": 656,
+          "mean_predicted_resolution": 0.08020158021347036,
+          "km_observed_resolution": 0.047256097560975596,
+          "absolute_gap": 0.032945482652494765
+        },
+        {
+          "horizon_years": 1,
+          "bin": 7,
+          "n_cases": 656,
+          "mean_predicted_resolution": 0.0931952354493017,
+          "km_observed_resolution": 0.06249999999999989,
+          "absolute_gap": 0.030695235449301805
+        },
+        {
+          "horizon_years": 1,
+          "bin": 8,
+          "n_cases": 655,
+          "mean_predicted_resolution": 0.10678320937261188,
+          "km_observed_resolution": 0.05648854961832073,
+          "absolute_gap": 0.05029465975429115
+        },
+        {
+          "horizon_years": 1,
+          "bin": 9,
+          "n_cases": 655,
+          "mean_predicted_resolution": 0.11970177500354227,
+          "km_observed_resolution": 0.06870229007633533,
+          "absolute_gap": 0.05099948492720695
+        },
+        {
+          "horizon_years": 1,
+          "bin": 10,
+          "n_cases": 655,
+          "mean_predicted_resolution": 0.14188220508074323,
+          "km_observed_resolution": 0.07175572519083928,
+          "absolute_gap": 0.07012647988990395
+        },
+        {
+          "horizon_years": 2,
+          "bin": 1,
+          "n_cases": 656,
+          "mean_predicted_resolution": 0.1119648768428948,
+          "km_observed_resolution": 0.2545731707317068,
+          "absolute_gap": 0.14260829388881202
+        },
+        {
+          "horizon_years": 2,
+          "bin": 2,
+          "n_cases": 656,
+          "mean_predicted_resolution": 0.14148419900288955,
+          "km_observed_resolution": 0.21646341463414576,
+          "absolute_gap": 0.0749792156312562
+        },
+        {
+          "horizon_years": 2,
+          "bin": 3,
+          "n_cases": 656,
+          "mean_predicted_resolution": 0.16160328361651066,
+          "km_observed_resolution": 0.28353658536585336,
+          "absolute_gap": 0.12193330174934269
+        },
+        {
+          "horizon_years": 2,
+          "bin": 4,
+          "n_cases": 656,
+          "mean_predicted_resolution": 0.18354290170598186,
+          "km_observed_resolution": 0.2545731707317068,
+          "absolute_gap": 0.07103026902572496
+        },
+        {
+          "horizon_years": 2,
+          "bin": 5,
+          "n_cases": 656,
+          "mean_predicted_resolution": 0.20895112650865447,
+          "km_observed_resolution": 0.27743902439024337,
+          "absolute_gap": 0.0684878978815889
+        },
+        {
+          "horizon_years": 2,
+          "bin": 6,
+          "n_cases": 656,
+          "mean_predicted_resolution": 0.2386084795820022,
+          "km_observed_resolution": 0.2454268292682924,
+          "absolute_gap": 0.006818349686290193
+        },
+        {
+          "horizon_years": 2,
+          "bin": 7,
+          "n_cases": 656,
+          "mean_predicted_resolution": 0.2648671885316331,
+          "km_observed_resolution": 0.28353658536585336,
+          "absolute_gap": 0.018669396834220253
+        },
+        {
+          "horizon_years": 2,
+          "bin": 8,
+          "n_cases": 655,
+          "mean_predicted_resolution": 0.29088517500083805,
+          "km_observed_resolution": 0.26259541984732837,
+          "absolute_gap": 0.028289755153509677
+        },
+        {
+          "horizon_years": 2,
+          "bin": 9,
+          "n_cases": 655,
+          "mean_predicted_resolution": 0.31437801616731087,
+          "km_observed_resolution": 0.2916030534351143,
+          "absolute_gap": 0.02277496273219659
+        },
+        {
+          "horizon_years": 2,
+          "bin": 10,
+          "n_cases": 655,
+          "mean_predicted_resolution": 0.35198472334973735,
+          "km_observed_resolution": 0.29770992366412175,
+          "absolute_gap": 0.054274799685615605
+        },
+        {
+          "horizon_years": 3,
+          "bin": 1,
+          "n_cases": 656,
+          "mean_predicted_resolution": 0.2084386343744813,
+          "km_observed_resolution": 0.4329268292682926,
+          "absolute_gap": 0.22448819489381133
+        },
+        {
+          "horizon_years": 3,
+          "bin": 2,
+          "n_cases": 656,
+          "mean_predicted_resolution": 0.2519581728678398,
+          "km_observed_resolution": 0.4207317073170729,
+          "absolute_gap": 0.1687735344492331
+        },
+        {
+          "horizon_years": 3,
+          "bin": 3,
+          "n_cases": 656,
+          "mean_predicted_resolution": 0.28009806663348963,
+          "km_observed_resolution": 0.4374999999999999,
+          "absolute_gap": 0.15740193336651026
+        },
+        {
+          "horizon_years": 3,
+          "bin": 4,
+          "n_cases": 656,
+          "mean_predicted_resolution": 0.3097349015516652,
+          "km_observed_resolution": 0.44207317073170727,
+          "absolute_gap": 0.13233826918004205
+        },
+        {
+          "horizon_years": 3,
+          "bin": 5,
+          "n_cases": 656,
+          "mean_predicted_resolution": 0.3428152299816393,
+          "km_observed_resolution": 0.44207317073170727,
+          "absolute_gap": 0.09925794075006794
+        },
+        {
+          "horizon_years": 3,
+          "bin": 6,
+          "n_cases": 656,
+          "mean_predicted_resolution": 0.38001273211038766,
+          "km_observed_resolution": 0.3948170731707312,
+          "absolute_gap": 0.014804341060343562
+        },
+        {
+          "horizon_years": 3,
+          "bin": 7,
+          "n_cases": 656,
+          "mean_predicted_resolution": 0.4117371571068342,
+          "km_observed_resolution": 0.46341463414634143,
+          "absolute_gap": 0.05167747703950726
+        },
+        {
+          "horizon_years": 3,
+          "bin": 8,
+          "n_cases": 655,
+          "mean_predicted_resolution": 0.4421930755255296,
+          "km_observed_resolution": 0.4259541984732822,
+          "absolute_gap": 0.016238877052247414
+        },
+        {
+          "horizon_years": 3,
+          "bin": 9,
+          "n_cases": 655,
+          "mean_predicted_resolution": 0.4688745655297048,
+          "km_observed_resolution": 0.44427480916030526,
+          "absolute_gap": 0.02459975636939954
+        },
+        {
+          "horizon_years": 3,
+          "bin": 10,
+          "n_cases": 655,
+          "mean_predicted_resolution": 0.5098954288480148,
+          "km_observed_resolution": 0.4564885496183205,
+          "absolute_gap": 0.053406879229694226
+        }
+      ]
+    }
+  },
+  "metric_definitions": {
+    "harrell_c_index": "Concordance on the chronological held-out test set.",
+    "uno_c_index": "Inverse-probability-of-censoring weighted concordance.",
+    "integrated_brier_score": "Integrated prediction error over common follow-up.",
+    "calibration": "Kaplan-Meier observed resolution probability compared with model predictions, globally and in prediction-ranked bins."
+  },
+  "data_notice": "Synthetic demo metrics are for pipeline verification only; do not report them as empirical JusticeClock results."
+}

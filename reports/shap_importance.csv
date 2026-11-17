@@ -1,0 +1,11 @@
+feature,mean_abs_shap,mean_shap,plain_english
+court_workload_at_filing,0.09046664327918552,0.07754692532704212,Higher court workload at filing values are associated with a shift toward longer model-estimated times in this model.
+filing_month,0.07490640564274509,0.03971334574127104,Higher filing month values are associated with a shift toward longer model-estimated times in this model.
+filing_year,0.02021702957195521,0.01314910214433621,Higher filing year values are associated with a shift toward longer model-estimated times in this model.
+case_type_Criminal trial,0.014447640666214283,-6.04238769155927e-05,Cases of type Criminal trial are associated with a shift toward shorter model-estimated times relative to the reference group.
+act_section_category_Traffic,0.008968098857440054,0.001987965929321945,Cases in the Traffic act/section category are associated with a shift toward longer model-estimated times relative to the reference group.
+case_type_Cheque-related case,0.005663259776556515,-1.3330322937690653e-05,Cases of type Cheque-related case are associated with a shift toward shorter model-estimated times relative to the reference group.
+case_type_Property dispute,0.005557775663677603,-2.7578030247241258e-05,Cases of type Property dispute are associated with a shift toward shorter model-estimated times relative to the reference group.
+court_type_District court,0.004909256234066561,-0.00015405950747663156,Cases in District court courts are associated with a shift toward shorter model-estimated times relative to the reference group.
+district_Bundi,0.003992807650625764,-0.0005585710192899569,Cases filed in Bundi district are associated with a shift toward shorter model-estimated times relative to the reference group.
+district_Tonk,0.0037661982303470723,-0.0003650546759381541,Cases filed in Tonk district are associated with a shift toward shorter model-estimated times relative to the reference group.

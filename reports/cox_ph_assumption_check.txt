@@ -1,0 +1,157 @@
+The ``p_value_threshold`` is set at 0.05. Even under the null hypothesis of no violations, some
+covariates will be below the threshold by chance. This is compounded when there are many covariates.
+Similarly, when there are lots of observations, even minor deviances from the proportional hazard
+assumption will be flagged.
+
+With that in mind, it's best to use a combination of statistical tests and visual tests to determine
+the most serious violations. Produce visual plots using ``check_assumptions(..., show_plots=True)``
+and looking for non-constant lines. See link [A] below for a full example.
+
+<lifelines.StatisticalResult: proportional_hazard_test>
+ null_distribution = chi squared
+degrees_of_freedom = 1
+             model = <lifelines.CoxPHFitter: fitted with 13443 total observations, 4021 right-censored observations>
+         test_name = proportional_hazard_test
+
+---
+                                           test_statistic    p  -log2(p)
+act_section_category_Civil procedure km              0.05 0.82      0.28
+                                     rank            0.05 0.82      0.29
+act_section_category_Criminal law    km              0.00 0.99      0.01
+                                     rank            0.00 0.98      0.02
+act_section_category_Family law      km              0.02 0.88      0.19
+                                     rank            0.02 0.88      0.18
+act_section_category_Property        km              0.06 0.81      0.30
+                                     rank            0.06 0.80      0.31
+act_section_category_Traffic         km              0.14 0.71      0.49
+                                     rank            0.15 0.70      0.51
+act_section_category_Unknown         km              0.29 0.59      0.75
+                                     rank            0.29 0.59      0.76
+case_nature_civil                    km              0.01 0.91      0.14
+                                     rank            0.01 0.91      0.14
+case_nature_criminal                 km              0.01 0.91      0.14
+                                     rank            0.01 0.91      0.14
+case_type_Bail application           km              0.46 0.50      1.00
+                                     rank            0.46 0.50      1.01
+case_type_Cheque-related case        km              0.26 0.61      0.72
+                                     rank            0.26 0.61      0.72
+case_type_Civil suit                 km              0.40 0.52      0.93
+                                     rank            0.40 0.53      0.92
+case_type_Criminal trial             km              0.11 0.74      0.43
+                                     rank            0.11 0.74      0.43
+case_type_Family matter              km              0.66 0.42      1.27
+                                     rank            0.65 0.42      1.25
+case_type_Property dispute           km              0.00 0.99      0.01
+                                     rank            0.00 0.99      0.01
+court_type_Civil court               km              0.42 0.52      0.95
+                                     rank            0.42 0.52      0.95
+court_type_District court            km              0.60 0.44      1.19
+                                     rank            0.61 0.44      1.20
+court_type_Magistrate court          km              0.01 0.91      0.14
+                                     rank            0.01 0.91      0.14
+court_type_Sessions court            km              0.06 0.81      0.30
+                                     rank            0.06 0.81      0.31
+court_workload_at_filing             km              6.20 0.01      6.29
+                                     rank            6.12 0.01      6.23
+district_Ajmer                       km              1.71 0.19      2.39
+                                     rank            1.73 0.19      2.41
+district_Alwar                       km              0.58 0.45      1.16
+                                     rank            0.55 0.46      1.13
+district_Banswara                    km              0.86 0.35      1.50
+                                     rank            0.86 0.35      1.50
+district_Baran                       km              2.40 0.12      3.04
+                                     rank            2.35 0.12      3.00
+district_Barmer                      km              3.37 0.07      3.91
+                                     rank            3.39 0.07      3.93
+district_Bharatpur                   km              0.14 0.71      0.49
+                                     rank            0.14 0.71      0.50
+district_Bhilwara                    km              0.18 0.67      0.57
+                                     rank            0.18 0.67      0.57
+district_Bikaner                     km              0.49 0.48      1.05
+                                     rank            0.48 0.49      1.04
+district_Bundi                       km              0.28 0.60      0.75
+                                     rank            0.28 0.60      0.75
+district_Chittorgarh                 km              0.64 0.43      1.23
+                                     rank            0.61 0.43      1.21
+district_Churu                       km              0.27 0.60      0.73
+                                     rank            0.27 0.60      0.73
+district_Dausa                       km              0.01 0.93      0.10
+                                     rank            0.01 0.94      0.10
+district_Dholpur                     km              0.09 0.76      0.39
+                                     rank            0.09 0.76      0.39
+district_Dungarpur                   km              0.14 0.70      0.51
+                                     rank            0.14 0.71      0.49
+district_Ganganagar                  km              0.52 0.47      1.08
+                                     rank            0.54 0.46      1.11
+district_Hanumangarh                 km              0.10 0.75      0.41
+                                     rank            0.10 0.75      0.41
+district_Jaipur                      km              0.02 0.90      0.15
+                                     rank            0.02 0.90      0.15
+district_Jaisalmer                   km              0.01 0.94      0.09
+                                     rank            0.00 0.94      0.08
+district_Jalore                      km              0.00 0.96      0.06
+                                     rank            0.00 0.96      0.05
+district_Jhalawar                    km              0.11 0.74      0.43
+                                     rank            0.10 0.75      0.42
+district_Jhunjhunu                   km              0.01 0.94      0.09
+                                     rank            0.01 0.94      0.09
+district_Jodhpur                     km              0.03 0.86      0.22
+                                     rank            0.03 0.86      0.22
+district_Karauli                     km              0.01 0.94      0.09
+                                     rank            0.01 0.94      0.09
+district_Kota                        km              0.00 0.95      0.07
+                                     rank            0.00 0.95      0.07
+district_Nagaur                      km              0.07 0.79      0.34
+                                     rank            0.07 0.79      0.34
+district_Pali                        km              1.12 0.29      1.79
+                                     rank            1.13 0.29      1.80
+district_Pratapgarh                  km              0.05 0.83      0.27
+                                     rank            0.05 0.83      0.28
+district_Rajsamand                   km              0.34 0.56      0.84
+                                     rank            0.35 0.56      0.85
+district_Sawai Madhopur              km              1.36 0.24      2.03
+                                     rank            1.33 0.25      2.01
+district_Sikar                       km              0.30 0.58      0.78
+                                     rank            0.30 0.58      0.78
+district_Sirohi                      km              0.01 0.94      0.09
+                                     rank            0.01 0.93      0.10
+district_Tonk                        km              0.11 0.74      0.44
+                                     rank            0.11 0.74      0.44
+district_Udaipur                     km              0.96 0.33      1.61
+                                     rank            0.99 0.32      1.64
+filing_month                         km              0.70 0.40      1.31
+                                     rank            0.65 0.42      1.25
+filing_year                          km              7.81 0.01      7.59
+                                     rank            7.79 0.01      7.57
+petitioner_female                    km              0.19 0.67      0.59
+                                     rank            0.18 0.67      0.57
+respondent_female                    km              0.31 0.58      0.79
+                                     rank            0.31 0.58      0.79
+
+
+1. Variable 'filing_year' failed the non-proportional test: p-value is 0.0052.
+
+   Advice: with so few unique values (only 2), you can include `strata=['filing_year', ...]` in the
+call in `.fit`. See documentation in link [E] below.
+
+2. Variable 'court_workload_at_filing' failed the non-proportional test: p-value is 0.0127.
+
+   Advice 1: the functional form of the variable 'court_workload_at_filing' might be incorrect. That
+is, there may be non-linear terms missing. The proportional hazard test used is very sensitive to
+incorrect functional forms. See documentation in link [D] below on how to specify a functional form.
+
+   Advice 2: try binning the variable 'court_workload_at_filing' using pd.cut, and then specify it
+in `strata=['court_workload_at_filing', ...]` in the call in `.fit`. See documentation in link [B]
+below.
+
+   Advice 3: try adding an interaction term with your time variable. See documentation in link [C]
+below.
+
+
+---
+[A]  https://lifelines.readthedocs.io/en/latest/jupyter_notebooks/Proportional%20hazard%20assumption.html
+[B]  https://lifelines.readthedocs.io/en/latest/jupyter_notebooks/Proportional%20hazard%20assumption.html#Bin-variable-and-stratify-on-it
+[C]  https://lifelines.readthedocs.io/en/latest/jupyter_notebooks/Proportional%20hazard%20assumption.html#Introduce-time-varying-covariates
+[D]  https://lifelines.readthedocs.io/en/latest/jupyter_notebooks/Proportional%20hazard%20assumption.html#Modify-the-functional-form
+[E]  https://lifelines.readthedocs.io/en/latest/jupyter_notebooks/Proportional%20hazard%20assumption.html#Stratification
+
