@@ -1345,7 +1345,6 @@ AI/ML • Generative AI • Agentic AI • Full-Stack Development
 
 [![GitHub](https://img.shields.io/badge/GitHub-181717?style=for-the-badge&logo=github)](https://github.com/komalkhatod1105)
 
-[![Portfolio](https://img.shields.io/badge/Portfolio-0891B2?style=for-the-badge&logo=googlechrome&logoColor=white)](https://komal-khatod-website.netlify.app/)
 
 </div>
 
