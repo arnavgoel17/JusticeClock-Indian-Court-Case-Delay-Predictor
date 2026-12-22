@@ -6,8 +6,8 @@ from pathlib import Path
 import polars as pl
 
 from justiceclock.config import (
-    CASE_ID,
     CANONICAL_COLUMNS,
+    CASE_ID,
     DECISION_DATE,
     FILING_DATE,
     RAW_CASE_COLUMN_MAP,

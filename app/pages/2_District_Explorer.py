@@ -7,15 +7,16 @@ import json
 import numpy as np
 import pandas as pd
 import streamlit as st
-
 from components.charts import district_delay_chart
 from components.ui import (
     render_header,
     render_synthetic_banner,
     require_app_data,
 )
+
 from justiceclock.config import (
     ALL_GROUPS,
+    APP_DATA_DIR,
     CASE_COUNT,
     CASE_NATURE,
     CASE_TYPE,
@@ -88,9 +89,9 @@ curve_mix[SURVIVAL_PROBABILITY] = (
 
 stats_rows: list[dict[str, object]] = []
 for district, district_curve in curve_mix.groupby(DISTRICT):
-    profile_rows = selected_curves[selected_curves[DISTRICT] == district].drop_duplicates(
-        subset=[DISTRICT, FILING_YEAR, CASE_NATURE, CASE_TYPE]
-    )
+    profile_rows = selected_curves[
+        selected_curves[DISTRICT] == district
+    ].drop_duplicates(subset=[DISTRICT, FILING_YEAR, CASE_NATURE, CASE_TYPE])
     profile_rows = profile_rows.copy()
     profile_rows["_weighted_pending"] = (
         profile_rows[PENDING_RATE] * profile_rows[CASE_COUNT]
@@ -102,7 +103,9 @@ for district, district_curve in curve_mix.groupby(DISTRICT):
         ordered_curve[SURVIVAL_PROBABILITY] <= 0.5,
         CURVE_TIME_DAYS,
     ]
-    median_days = float(median_crossing.iloc[0]) if not median_crossing.empty else np.nan
+    median_days = (
+        float(median_crossing.iloc[0]) if not median_crossing.empty else np.nan
+    )
     stats_rows.append(
         {
             DISTRICT: district,
@@ -140,8 +143,8 @@ if RAJASTHAN_GEOJSON_PATH.is_file():
         feature_id_key = f"properties.{name_key}"
 else:
     st.info(
-        "District GeoJSON is not present in `data/app/`; showing the interactive "
-        "district ranking chart instead."
+        f"District GeoJSON is not present in `{APP_DATA_DIR}`; showing the "
+        "interactive district ranking chart instead."
     )
 
 st.plotly_chart(

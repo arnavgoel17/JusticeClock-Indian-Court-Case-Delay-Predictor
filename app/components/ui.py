@@ -3,14 +3,11 @@
 from __future__ import annotations
 
 import html
-import json
 import sys
 from pathlib import Path
 from typing import Any
 
-import joblib
 import pandas as pd
-import polars as pl
 import streamlit as st
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
@@ -18,16 +15,17 @@ SRC_PATH = str(PROJECT_ROOT / "src")
 if SRC_PATH not in sys.path:
     sys.path.insert(0, SRC_PATH)
 
+from justiceclock.api import load_app_data as read_app_data  # noqa: E402
 from justiceclock.config import (  # noqa: E402
-    APP_SUMMARY_PATH,
     BEST_MODEL_PATH,
-    DISTRICT_SURVIVAL_PATH,
-    OVERALL_SURVIVAL_PATH,
     SHAP_EXPLANATIONS_PATH,
     SHAP_IMPORTANCE_PATH,
-    WORKLOAD_PROFILES_PATH,
     XGBOOST_EXPLANATION_MODEL_PATH,
 )
+from justiceclock.inference import (  # noqa: E402
+    load_model_bundle as read_model_bundle,
+)
+from justiceclock.utils import read_json  # noqa: E402
 
 
 @st.cache_data(show_spinner=False)
@@ -38,44 +36,13 @@ def load_app_data() -> tuple[
     pd.DataFrame,
 ]:
     """Load only precomputed, compact Parquet tables and their JSON summary."""
-    required_paths = (
-        APP_SUMMARY_PATH,
-        DISTRICT_SURVIVAL_PATH,
-        OVERALL_SURVIVAL_PATH,
-        WORKLOAD_PROFILES_PATH,
-    )
-    missing = [path for path in required_paths if not path.is_file()]
-    if missing:
-        raise FileNotFoundError(
-            "Streamlit app data is missing: "
-            + ", ".join(str(path) for path in missing)
-            + ". Run `PYTHONPATH=src python scripts/export_app_data.py --sample`."
-        )
-    summary = json.loads(APP_SUMMARY_PATH.read_text(encoding="utf-8"))
-    district = pd.DataFrame(
-        pl.read_parquet(DISTRICT_SURVIVAL_PATH).to_dict(as_series=False)
-    )
-    overall = pd.DataFrame(
-        pl.read_parquet(OVERALL_SURVIVAL_PATH).to_dict(as_series=False)
-    )
-    workload = pd.DataFrame(
-        pl.read_parquet(WORKLOAD_PROFILES_PATH).to_dict(as_series=False)
-    )
-    return summary, district, overall, workload
+    return read_app_data().as_tuple()
 
 
 @st.cache_resource(show_spinner="Loading the trained survival model...")
 def load_model_bundle(path: str) -> dict[str, Any]:
     """Cache a serialized model and fitted preprocessor across page reruns."""
-    model_path = Path(path)
-    if not model_path.is_file():
-        raise FileNotFoundError(f"Trained model not found: {model_path}")
-    bundle = joblib.load(model_path)
-    required = {"model_type", "model", "preprocessor"}
-    missing = required - set(bundle)
-    if missing:
-        raise ValueError(f"Model bundle is missing keys: {', '.join(sorted(missing))}")
-    return bundle
+    return read_model_bundle(path)
 
 
 @st.cache_data(show_spinner=False)
@@ -86,7 +53,7 @@ def load_shap_report() -> tuple[pd.DataFrame, list[str]]:
             "SHAP reports are missing. Run `PYTHONPATH=src python scripts/train.py`."
         )
     importance = pd.read_csv(SHAP_IMPORTANCE_PATH)
-    explanations = json.loads(SHAP_EXPLANATIONS_PATH.read_text(encoding="utf-8"))
+    explanations = read_json(SHAP_EXPLANATIONS_PATH)
     return importance, explanations
 
 
@@ -181,7 +148,9 @@ def require_model(path: Path = BEST_MODEL_PATH) -> dict[str, Any]:
     try:
         return load_model_bundle(str(path))
     except FileNotFoundError as error:
-        st.error(f"{error}. Train the model with `PYTHONPATH=src python scripts/train.py`.")
+        st.error(
+            f"{error}. Train the model with `PYTHONPATH=src python scripts/train.py`."
+        )
         st.stop()
 
 

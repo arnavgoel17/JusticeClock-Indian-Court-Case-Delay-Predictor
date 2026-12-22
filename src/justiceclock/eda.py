@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import logging
-import re
 from collections.abc import Sequence
 from pathlib import Path
 
@@ -21,18 +20,20 @@ from justiceclock.config import (
     EVENT,
     FIGURES_DIR,
     FILING_YEAR,
-    STATE_CODE,
 )
+from justiceclock.utils import is_synthetic_cases, safe_filename
 
 LOGGER = logging.getLogger(__name__)
 DEFAULT_GROUP_COLUMNS = (CASE_TYPE, CASE_NATURE, DISTRICT, FILING_YEAR)
 
 
 def _as_frame(cases: pl.LazyFrame | pl.DataFrame) -> pl.DataFrame:
+    """Collect a lazy case frame or return an eager frame unchanged."""
     return cases.collect() if isinstance(cases, pl.LazyFrame) else cases
 
 
 def _validate_survival_columns(cases: pl.DataFrame, group_column: str) -> None:
+    """Validate survival inputs before plotting or running log-rank tests."""
     required = {DURATION_DAYS, EVENT, group_column}
     missing = sorted(required - set(cases.columns))
     if missing:
@@ -45,22 +46,9 @@ def _validate_survival_columns(cases: pl.DataFrame, group_column: str) -> None:
         | (pl.col(DURATION_DAYS) < 0)
         | ~pl.col(EVENT).is_in([0, 1])
     ).height:
-        raise ValueError("EDA requires non-null nonnegative durations and binary event flags.")
-
-
-def _is_synthetic(cases: pl.DataFrame) -> bool:
-    if STATE_CODE not in cases.columns:
-        return False
-    return cases.select(
-        pl.col(STATE_CODE)
-        .cast(pl.String)
-        .str.starts_with("SYNTHETIC_")
-        .any()
-    ).item()
-
-
-def _safe_filename(value: str) -> str:
-    return re.sub(r"[^a-z0-9]+", "_", value.lower()).strip("_")
+        raise ValueError(
+            "EDA requires non-null nonnegative durations and binary event flags."
+        )
 
 
 def plot_kaplan_meier(
@@ -92,8 +80,10 @@ def plot_kaplan_meier(
             label=f"{group} (n={int(mask.sum()):,})",
         ).plot_survival_function(ax=axis, ci_show=False)
 
-    display_title = title or f"Case survival by {group_column.replace('_', ' ').title()}"
-    if _is_synthetic(frame):
+    display_title = (
+        title or f"Case survival by {group_column.replace('_', ' ').title()}"
+    )
+    if is_synthetic_cases(frame):
         display_title = f"SYNTHETIC DEMO DATA — {display_title}"
     axis.set_title(display_title)
     axis.set_xlabel("Days since filing")
@@ -119,7 +109,9 @@ def log_rank_test(
         pl.col(group_column).cast(pl.String).fill_null("Unknown").alias(group_column)
     )
     if frame[group_column].n_unique() < 2:
-        raise ValueError(f"Log-rank test for {group_column!r} requires at least two groups.")
+        raise ValueError(
+            f"Log-rank test for {group_column!r} requires at least two groups."
+        )
 
     result = multivariate_logrank_test(
         frame[DURATION_DAYS].to_numpy(),
@@ -148,11 +140,11 @@ def save_eda_figures(
     output_directory.mkdir(parents=True, exist_ok=True)
 
     figures: dict[str, Path] = {}
-    prefix = "synthetic_" if _is_synthetic(frame) else ""
+    prefix = "synthetic_" if is_synthetic_cases(frame) else ""
     for column in group_columns:
         if column not in frame.columns:
             raise ValueError(f"EDA input is missing grouping column: {column}")
-        path = output_directory / f"{prefix}km_{_safe_filename(column)}.png"
+        path = output_directory / f"{prefix}km_{safe_filename(column)}.png"
         figures[column] = plot_kaplan_meier(frame, column, path)
     return figures
 
@@ -176,7 +168,7 @@ def plot_yearly_km(
     """Plot a KM curve per filing year, retaining right-censored observations."""
     frame = _as_frame(cases)
     if output_path is None:
-        prefix = "synthetic_" if _is_synthetic(frame) else ""
+        prefix = "synthetic_" if is_synthetic_cases(frame) else ""
         path = FIGURES_DIR / f"{prefix}km_filing_year.png"
     else:
         path = Path(output_path)

@@ -3,9 +3,9 @@
 from __future__ import annotations
 
 import numpy as np
+import pandas as pd
 import polars as pl
 import streamlit as st
-
 from components.charts import shap_bar_chart, survival_curve_chart
 from components.ui import (
     render_header,
@@ -14,8 +14,12 @@ from components.ui import (
     require_explanation_model,
     require_model,
 )
+
 from justiceclock.config import (
     ACT_SECTION_CATEGORY,
+    ACTIVE_COURT_COUNT,
+    ALL_GROUPS,
+    APP_EXPLANATION_TOP_N,
     CASE_COUNT,
     CASE_NATURE,
     CASE_TYPE,
@@ -26,11 +30,11 @@ from justiceclock.config import (
     FILING_MONTH,
     FILING_YEAR,
     PETITIONER_FEMALE,
+    PRIOR_CASE_COUNT,
     RESPONDENT_FEMALE,
     SURVIVAL_PROBABILITY,
 )
-from justiceclock.explain import summarize_shap_values
-from justiceclock.model import predict_survival_probabilities
+from justiceclock.inference import predict_case_profile
 
 st.set_page_config(
     page_title="Case Predictor | JusticeClock",
@@ -48,7 +52,9 @@ render_synthetic_banner(summary)
 years = summary["filing_years"]
 districts = summary["districts"]
 if not years or not districts:
-    st.error("No filing-year or district options are available in the exported app data.")
+    st.error(
+        "No filing-year or district options are available in the exported app data."
+    )
     st.stop()
 
 with st.sidebar:
@@ -86,40 +92,43 @@ with st.sidebar:
 
 
 def _district_reference_curve(
-    curves,
+    curves: pd.DataFrame,
     district_name: str,
     year: int,
     nature: str,
-):
+) -> tuple[pd.DataFrame, str]:
     """Find district KM curves for the selected year/nature, with visible fallback."""
     selection = curves[
         (curves[DISTRICT] == district_name)
         & (curves[FILING_YEAR].astype(int) == year)
         & (curves[CASE_NATURE] == nature)
-        & (curves[CASE_TYPE] == "All")
+        & (curves[CASE_TYPE] == ALL_GROUPS)
     ]
     label = f"{district_name} historical average · {year} · {nature}"
     if not selection.empty:
         return selection, label
     selection = curves[
         (curves[DISTRICT] == district_name)
-        & (curves[CASE_NATURE] == "All")
-        & (curves[CASE_TYPE] == "All")
+        & (curves[CASE_NATURE] == ALL_GROUPS)
+        & (curves[CASE_TYPE] == ALL_GROUPS)
     ]
     if not selection.empty:
-        return selection, f"{district_name} historical average · all years and case types"
+        return (
+            selection,
+            f"{district_name} historical average · all years and case types",
+        )
     return selection, label
 
 
-def _weighted_curve(curves):
+def _weighted_curve(
+    curves: pd.DataFrame,
+) -> tuple[np.ndarray | None, np.ndarray | None, int]:
     """Weight available precomputed subgroup survival curves by case counts."""
     if curves.empty:
         return None, None, 0
     curves = curves.copy()
     curves[CASE_COUNT] = curves[CASE_COUNT].astype(float)
-    curves["_weighted_survival"] = (
-        curves[SURVIVAL_PROBABILITY] * curves[CASE_COUNT]
-    )
+    curves["_weighted_survival"] = curves[SURVIVAL_PROBABILITY] * curves[CASE_COUNT]
     by_time = curves.groupby(CURVE_TIME_DAYS, as_index=False).agg(
         weighted_survival=("_weighted_survival", "sum"),
         case_weight=(CASE_COUNT, "sum"),
@@ -167,42 +176,26 @@ if submitted:
 
     best_bundle = require_model()
     explanation_bundle = require_explanation_model()
-    model_features = best_bundle["preprocessor"].transform(model_input)
-    explanation_features = explanation_bundle["preprocessor"].transform(model_input)
-    time_grid = np.linspace(1.0, 3652.0, 121)
 
     with st.spinner("Calculating survival estimates and case-level explanations..."):
-        case_survival = predict_survival_probabilities(
-            best_bundle["model_type"],
-            best_bundle["model"],
-            model_features,
-            time_grid,
-        )[0]
-        import shap
-
-        explainer = shap.TreeExplainer(explanation_bundle["model"].booster)
-        local_shap = explainer.shap_values(
-            explanation_features,
-            check_additivity=False,
-        )
-        shap_summary = summarize_shap_values(
-            local_shap,
-            explanation_features.columns.tolist(),
-            top_n=6,
+        prediction = predict_case_profile(
+            model_input,
+            best_bundle,
+            explanation_bundle,
+            top_n=APP_EXPLANATION_TOP_N,
         )
 
-    crossing = np.flatnonzero(case_survival <= 0.5)
-    median_days = float(time_grid[crossing[0]]) if crossing.size else None
+    time_grid = prediction.time_grid
+    case_survival = prediction.survival_probabilities
+    shap_summary = prediction.shap_summary
+    median_days = prediction.median_days
     if median_days is None:
         median_text = "Not reached in 10 years"
     else:
         whole_years = int(median_days // 365.25)
         months = int((median_days - whole_years * 365.25) / 30.4375)
         median_text = f"{whole_years}y {months}m"
-    resolution_probabilities = [
-        float(1 - np.interp(year * 365.25, time_grid, case_survival))
-        for year in (1, 2, 3)
-    ]
+    resolution_probabilities = list(prediction.resolution_probabilities)
 
     reference, reference_label = _district_reference_curve(
         district_curves,
@@ -216,16 +209,21 @@ if submitted:
     metrics = st.columns(4, gap="medium")
     with metrics[0]:
         st.metric("Median predicted duration", median_text)
-    for column, year, probability in zip(metrics[1:], (1, 2, 3), resolution_probabilities):
+    for column, year, probability in zip(
+        metrics[1:], (1, 2, 3), resolution_probabilities, strict=True
+    ):
         with column:
-            st.metric(f"Resolved within {year} year{'s' if year > 1 else ''}", f"{probability:.1%}")
+            st.metric(
+                f"Resolved within {year} year{'s' if year > 1 else ''}",
+                f"{probability:.1%}",
+            )
 
     st.caption(
         f"Historical workload proxy: {workload:.1f} prior cases per active court "
-        f"({int(profile['prior_case_count']):,} prior filings across "
-        f"{int(profile['active_court_count']):,} observed courts)."
+        f"({int(profile[PRIOR_CASE_COUNT]):,} prior filings across "
+        f"{int(profile[ACTIVE_COURT_COUNT]):,} observed courts)."
     )
-    if int(profile["prior_case_count"]) == 0:
+    if int(profile[PRIOR_CASE_COUNT]) == 0:
         st.info(
             "No earlier filing-month history exists in the available cohort for this "
             "workload proxy; the model receives zero for this feature."

@@ -15,8 +15,8 @@ from justiceclock.config import (
     ACT_SECTION_TEXT,
     CASE_ID,
     CASE_NATURE,
-    CASES_FILED_ON_DATE,
     CASE_TYPE,
+    CASES_FILED_ON_DATE,
     CATEGORICAL_FEATURES,
     COURT_ID,
     COURT_TYPE,
@@ -37,28 +37,20 @@ from justiceclock.config import (
 
 def _act_category_expression() -> pl.Expr:
     """Build the rule-based text-to-category expression used by Polars."""
-    act_text = (
-        pl.col(ACT_SECTION_TEXT)
-        .cast(pl.String)
-        .fill_null("")
-        .str.to_lowercase()
-    )
+    act_text = pl.col(ACT_SECTION_TEXT).cast(pl.String).fill_null("").str.to_lowercase()
     category = pl.lit(ACT_CATEGORY_UNKNOWN)
     for label, pattern in reversed(ACT_SECTION_RULES):
-        category = pl.when(act_text.str.contains(pattern)).then(pl.lit(label)).otherwise(
-            category
+        category = (
+            pl.when(act_text.str.contains(pattern))
+            .then(pl.lit(label))
+            .otherwise(category)
         )
     return category.alias(ACT_SECTION_CATEGORY)
 
 
 def _female_flag_expression(gender_column: str, output_column: str) -> pl.Expr:
     """Return 1 for female, 0 for male, and null for unrecognized values."""
-    gender = (
-        pl.col(gender_column)
-        .cast(pl.String)
-        .str.strip_chars()
-        .str.to_lowercase()
-    )
+    gender = pl.col(gender_column).cast(pl.String).str.strip_chars().str.to_lowercase()
     return (
         pl.when(gender.is_in(FEMALE_GENDER_VALUES))
         .then(pl.lit(1, dtype=pl.Int8))
@@ -97,7 +89,9 @@ def engineer_features(cases: pl.LazyFrame | pl.DataFrame) -> pl.LazyFrame:
             f"Feature input is missing canonical columns: {', '.join(missing)}"
         )
     if schema[FILING_DATE] != pl.Date:
-        raise ValueError("Run clean_cases before feature engineering; filing_date must be Date.")
+        raise ValueError(
+            "Run clean_cases before feature engineering; filing_date must be Date."
+        )
 
     base = lazy_cases
     if COURT_WORKLOAD_AT_FILING in schema:
@@ -121,16 +115,13 @@ def engineer_features(cases: pl.LazyFrame | pl.DataFrame) -> pl.LazyFrame:
         .select([COURT_ID, FILING_DATE, COURT_WORKLOAD_AT_FILING])
     )
 
-    return (
-        base.with_columns(
-            _act_category_expression(),
-            _female_flag_expression(PETITIONER_GENDER, PETITIONER_FEMALE),
-            _female_flag_expression(RESPONDENT_GENDER, RESPONDENT_FEMALE),
-            pl.col(FILING_DATE).dt.year().alias(FILING_YEAR),
-            pl.col(FILING_DATE).dt.month().alias(FILING_MONTH),
-        )
-        .join(daily_counts, on=[COURT_ID, FILING_DATE], how="left")
-    )
+    return base.with_columns(
+        _act_category_expression(),
+        _female_flag_expression(PETITIONER_GENDER, PETITIONER_FEMALE),
+        _female_flag_expression(RESPONDENT_GENDER, RESPONDENT_FEMALE),
+        pl.col(FILING_DATE).dt.year().alias(FILING_YEAR),
+        pl.col(FILING_DATE).dt.month().alias(FILING_MONTH),
+    ).join(daily_counts, on=[COURT_ID, FILING_DATE], how="left")
 
 
 def _categorical_matrix(
@@ -179,8 +170,5 @@ def one_hot_encode(
     encoded = encoder.transform(matrix)
     names = encoder.get_feature_names_out(columns)
     return pl.DataFrame(
-        {
-            name: encoded[:, index].astype(np.int8)
-            for index, name in enumerate(names)
-        }
+        {name: encoded[:, index].astype(np.int8) for index, name in enumerate(names)}
     )

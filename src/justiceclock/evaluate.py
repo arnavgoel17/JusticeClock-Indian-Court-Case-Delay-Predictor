@@ -14,7 +14,7 @@ from sksurv.metrics import (
 from sksurv.util import Surv
 
 
-def _survival_target(
+def make_survival_target(
     durations: np.ndarray,
     events: np.ndarray,
 ) -> np.ndarray:
@@ -27,7 +27,9 @@ def _survival_target(
     if duration_values.ndim != 1 or event_values.ndim != 1:
         raise ValueError("Durations and event indicators must be one-dimensional.")
     if duration_values.size != event_values.size or duration_values.size == 0:
-        raise ValueError("Durations and events must be non-empty arrays of equal length.")
+        raise ValueError(
+            "Durations and events must be non-empty arrays of equal length."
+        )
     if not np.isfinite(duration_values).all() or (duration_values <= 0).any():
         raise ValueError("Model durations must be finite and greater than zero.")
     return Surv.from_arrays(event=event_values, time=duration_values)
@@ -47,7 +49,9 @@ def _calibration_at_horizons(
     if n_bins < 1:
         raise ValueError("n_bins must be at least one.")
     if not horizon_years_values or any(year <= 0 for year in horizon_years_values):
-        raise ValueError("Calibration horizons must be a non-empty sequence of positive years.")
+        raise ValueError(
+            "Calibration horizons must be a non-empty sequence of positive years."
+        )
     if predicted_survival_at_horizons.shape != (
         len(durations),
         len(horizon_years_values),
@@ -72,7 +76,9 @@ def _calibration_at_horizons(
         )
 
         order = np.argsort(predicted_resolution, kind="stable")
-        for bin_index, indices in enumerate(np.array_split(order, min(n_bins, len(order))), 1):
+        for bin_index, indices in enumerate(
+            np.array_split(order, min(n_bins, len(order))), 1
+        ):
             bin_kmf = KaplanMeierFitter().fit(
                 durations[indices],
                 event_observed=events[indices],
@@ -112,9 +118,11 @@ def evaluate_survival_predictions(
     """
     horizons_years = tuple(int(year) for year in horizons_years)
     if not horizons_years or any(year <= 0 for year in horizons_years):
-        raise ValueError("Calibration horizons must be a non-empty sequence of positive years.")
-    train_y = _survival_target(train_durations, train_events)
-    test_y = _survival_target(test_durations, test_events)
+        raise ValueError(
+            "Calibration horizons must be a non-empty sequence of positive years."
+        )
+    train_y = make_survival_target(train_durations, train_events)
+    test_y = make_survival_target(test_durations, test_events)
     train_time = np.asarray(train_durations, dtype=np.float64)
     test_time = np.asarray(test_durations, dtype=np.float64)
     test_event = np.asarray(test_events, dtype=bool)
@@ -137,7 +145,9 @@ def evaluate_survival_predictions(
         raise ValueError("Metric time points must be finite, positive, and increasing.")
     if calibration_survival_probabilities is None:
         horizon_times = np.asarray(horizons_years, dtype=np.float64) * 365.25
-        if (horizon_times < time_grid[0]).any() or (horizon_times > time_grid[-1]).any():
+        if (horizon_times < time_grid[0]).any() or (
+            horizon_times > time_grid[-1]
+        ).any():
             raise ValueError(
                 "Provide survival predictions at each requested calibration horizon."
             )
@@ -173,11 +183,11 @@ def evaluate_survival_predictions(
     common_upper = min(float(train_time.max()), float(test_time.max()))
     tau = float(np.nextafter(common_upper, -np.inf))
     if tau <= max(float(train_time.min()), float(test_time.min())):
-        raise ValueError("Train and test follow-up have insufficient overlap for Uno's C-index.")
+        raise ValueError(
+            "Train and test follow-up have insufficient overlap for Uno's C-index."
+        )
 
-    harrell_c = float(
-        concordance_index_censored(test_event, test_time, risk)[0]
-    )
+    harrell_c = float(concordance_index_censored(test_event, test_time, risk)[0])
     uno_c = float(concordance_index_ipcw(train_y, test_y, risk, tau=tau)[0])
     ibs = float(integrated_brier_score(train_y, test_y, survival, time_grid))
     calibration, calibration_bins = _calibration_at_horizons(

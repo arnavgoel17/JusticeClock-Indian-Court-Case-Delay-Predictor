@@ -18,8 +18,8 @@ from justiceclock.config import (
     FILING_MONTH,
     FILING_YEAR,
     PETITIONER_FEMALE,
-    RESPONDENT_FEMALE,
     RANDOM_SEED,
+    RESPONDENT_FEMALE,
 )
 from justiceclock.model import XGBoostAFTModel
 
@@ -51,9 +51,7 @@ def _feature_sentence(feature_name: str, mean_shap: float) -> str:
     direction = (
         "longer"
         if mean_shap > 0
-        else "shorter"
-        if mean_shap < 0
-        else "not consistently longer or shorter"
+        else "shorter" if mean_shap < 0 else "not consistently longer or shorter"
     )
     feature = feature_name.removeprefix("numeric__").removeprefix("categorical__")
     for categorical in CATEGORICAL_FEATURES:
@@ -78,8 +76,7 @@ def _feature_sentence(feature_name: str, mean_shap: float) -> str:
                 subject = f"Cases in the {category} {label} group"
             if mean_shap == 0:
                 return (
-                    f"{subject} have no consistent direction "
-                    "in this SHAP summary."
+                    f"{subject} have no consistent direction " "in this SHAP summary."
                 )
             return (
                 f"{subject} are associated with a shift toward {direction} "

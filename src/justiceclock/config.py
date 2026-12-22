@@ -1,30 +1,188 @@
-"""Project settings and the canonical schema used by the pipeline."""
+"""Centralized project settings, artifact paths, and the canonical schema.
 
+Artifact directories can be redirected with the optional environment variables
+``JUSTICECLOCK_DATA_DIR``, ``JUSTICECLOCK_REPORTS_DIR``, and
+``JUSTICECLOCK_MODELS_DIR``. Other modules import paths from here instead of
+hardcoding file locations.
+"""
+
+from __future__ import annotations
+
+import os
+from dataclasses import dataclass
 from datetime import date
 from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
-DATA_DIR = PROJECT_ROOT / "data"
-RAW_DATA_DIR = DATA_DIR / "raw"
-PROCESSED_DATA_DIR = DATA_DIR / "processed"
-APP_DATA_DIR = DATA_DIR / "app"
-APP_SUMMARY_PATH = APP_DATA_DIR / "app_summary.json"
-DISTRICT_SURVIVAL_PATH = APP_DATA_DIR / "district_survival.parquet"
-OVERALL_SURVIVAL_PATH = APP_DATA_DIR / "overall_survival.parquet"
-WORKLOAD_PROFILES_PATH = APP_DATA_DIR / "workload_profiles.parquet"
-RAJASTHAN_GEOJSON_PATH = APP_DATA_DIR / "rajasthan_districts.geojson"
-SAMPLE_DATA_DIR = DATA_DIR / "sample"
-SAMPLE_DATA_PATH = SAMPLE_DATA_DIR / "synthetic_cases.csv"
-REPORTS_DIR = PROJECT_ROOT / "reports"
-FIGURES_DIR = REPORTS_DIR / "figures"
-MODELS_DIR = PROJECT_ROOT / "models"
-METRICS_PATH = REPORTS_DIR / "metrics.json"
-BEST_MODEL_PATH = MODELS_DIR / "best_survival_model.joblib"
-XGBOOST_EXPLANATION_MODEL_PATH = MODELS_DIR / "xgboost_aft_explanation_model.joblib"
-COX_HAZARD_RATIOS_PATH = REPORTS_DIR / "cox_hazard_ratios.csv"
-COX_ASSUMPTIONS_PATH = REPORTS_DIR / "cox_ph_assumption_check.txt"
-SHAP_IMPORTANCE_PATH = REPORTS_DIR / "shap_importance.csv"
-SHAP_EXPLANATIONS_PATH = REPORTS_DIR / "shap_explanations.json"
+
+
+@dataclass(frozen=True)
+class PathSettings:
+    """Resolved directories and artifact paths used across the project."""
+
+    project_root: Path
+    data_dir: Path
+    reports_dir: Path
+    models_dir: Path
+
+    @property
+    def raw_data_dir(self) -> Path:
+        """Directory for downloaded source case files."""
+        return self.data_dir / "raw"
+
+    @property
+    def processed_data_dir(self) -> Path:
+        """Directory for cleaned Parquet datasets."""
+        return self.data_dir / "processed"
+
+    @property
+    def app_data_dir(self) -> Path:
+        """Directory for compact files consumed by the Streamlit app."""
+        return self.data_dir / "app"
+
+    @property
+    def sample_data_dir(self) -> Path:
+        """Directory for the committed synthetic sample dataset."""
+        return self.data_dir / "sample"
+
+    @property
+    def figures_dir(self) -> Path:
+        """Directory for generated EDA figures."""
+        return self.reports_dir / "figures"
+
+    @property
+    def app_summary_path(self) -> Path:
+        """JSON summary written for the app."""
+        return self.app_data_dir / "app_summary.json"
+
+    @property
+    def district_survival_path(self) -> Path:
+        """Precomputed district survival curves."""
+        return self.app_data_dir / "district_survival.parquet"
+
+    @property
+    def overall_survival_path(self) -> Path:
+        """Precomputed overall survival curves."""
+        return self.app_data_dir / "overall_survival.parquet"
+
+    @property
+    def workload_profiles_path(self) -> Path:
+        """Precomputed monthly workload profiles."""
+        return self.app_data_dir / "workload_profiles.parquet"
+
+    @property
+    def rajasthan_geojson_path(self) -> Path:
+        """Optional Rajasthan district boundary file."""
+        return self.app_data_dir / "rajasthan_districts.geojson"
+
+    @property
+    def sample_data_path(self) -> Path:
+        """Synthetic sample CSV committed for local development."""
+        return self.sample_data_dir / "synthetic_cases.csv"
+
+    @property
+    def synthetic_dataset_path(self) -> Path:
+        """Processed synthetic dataset path."""
+        return self.processed_data_dir / "synthetic_rajasthan_cases_2010_2012.parquet"
+
+    @property
+    def real_dataset_path(self) -> Path:
+        """Processed real dataset path."""
+        return self.processed_data_dir / "rajasthan_cases_2010_2012.parquet"
+
+    @property
+    def metrics_path(self) -> Path:
+        """Training metrics JSON path."""
+        return self.reports_dir / "metrics.json"
+
+    @property
+    def best_model_path(self) -> Path:
+        """Serialized best-model bundle path."""
+        return self.models_dir / "best_survival_model.joblib"
+
+    @property
+    def xgboost_explanation_model_path(self) -> Path:
+        """Serialized XGBoost explanation-model bundle path."""
+        return self.models_dir / "xgboost_aft_explanation_model.joblib"
+
+    @property
+    def cox_hazard_ratios_path(self) -> Path:
+        """Cox hazard-ratio table path."""
+        return self.reports_dir / "cox_hazard_ratios.csv"
+
+    @property
+    def cox_assumptions_path(self) -> Path:
+        """Cox proportional-hazards check report path."""
+        return self.reports_dir / "cox_ph_assumption_check.txt"
+
+    @property
+    def shap_importance_path(self) -> Path:
+        """Global SHAP importance table path."""
+        return self.reports_dir / "shap_importance.csv"
+
+    @property
+    def shap_explanations_path(self) -> Path:
+        """Plain-language SHAP explanations JSON path."""
+        return self.reports_dir / "shap_explanations.json"
+
+
+def load_path_settings(
+    *,
+    project_root: Path = PROJECT_ROOT,
+    data_dir: Path | None = None,
+    reports_dir: Path | None = None,
+    models_dir: Path | None = None,
+) -> PathSettings:
+    """Resolve artifact directories, honoring optional environment overrides."""
+
+    def _resolve(override: Path | None, env_name: str, default: Path) -> Path:
+        if override is not None:
+            return Path(override)
+        env_value = os.environ.get(env_name)
+        return Path(env_value).expanduser() if env_value else default
+
+    return PathSettings(
+        project_root=project_root,
+        data_dir=_resolve(data_dir, "JUSTICECLOCK_DATA_DIR", project_root / "data"),
+        reports_dir=_resolve(
+            reports_dir, "JUSTICECLOCK_REPORTS_DIR", project_root / "reports"
+        ),
+        models_dir=_resolve(
+            models_dir, "JUSTICECLOCK_MODELS_DIR", project_root / "models"
+        ),
+    )
+
+
+PATH_SETTINGS = load_path_settings()
+DATA_DIR = PATH_SETTINGS.data_dir
+RAW_DATA_DIR = PATH_SETTINGS.raw_data_dir
+PROCESSED_DATA_DIR = PATH_SETTINGS.processed_data_dir
+APP_DATA_DIR = PATH_SETTINGS.app_data_dir
+APP_SUMMARY_PATH = PATH_SETTINGS.app_summary_path
+DISTRICT_SURVIVAL_PATH = PATH_SETTINGS.district_survival_path
+OVERALL_SURVIVAL_PATH = PATH_SETTINGS.overall_survival_path
+WORKLOAD_PROFILES_PATH = PATH_SETTINGS.workload_profiles_path
+RAJASTHAN_GEOJSON_PATH = PATH_SETTINGS.rajasthan_geojson_path
+SAMPLE_DATA_DIR = PATH_SETTINGS.sample_data_dir
+SAMPLE_DATA_PATH = PATH_SETTINGS.sample_data_path
+SYNTHETIC_DATASET_PATH = PATH_SETTINGS.synthetic_dataset_path
+REAL_DATASET_PATH = PATH_SETTINGS.real_dataset_path
+REPORTS_DIR = PATH_SETTINGS.reports_dir
+FIGURES_DIR = PATH_SETTINGS.figures_dir
+MODELS_DIR = PATH_SETTINGS.models_dir
+METRICS_PATH = PATH_SETTINGS.metrics_path
+BEST_MODEL_PATH = PATH_SETTINGS.best_model_path
+XGBOOST_EXPLANATION_MODEL_PATH = PATH_SETTINGS.xgboost_explanation_model_path
+COX_HAZARD_RATIOS_PATH = PATH_SETTINGS.cox_hazard_ratios_path
+COX_ASSUMPTIONS_PATH = PATH_SETTINGS.cox_assumptions_path
+SHAP_IMPORTANCE_PATH = PATH_SETTINGS.shap_importance_path
+SHAP_EXPLANATIONS_PATH = PATH_SETTINGS.shap_explanations_path
+
+# Time grid used by the app and local case-level explanations.
+APP_TIME_GRID_START_DAYS = 1.0
+APP_TIME_GRID_END_DAYS = 3652.0
+APP_TIME_GRID_POINTS = 121
+APP_EXPLANATION_TOP_N = 6
 
 TARGET_STATE = "Rajasthan"
 # Set from the inspected state lookup; do not guess the source dataset's code.

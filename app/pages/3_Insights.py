@@ -4,16 +4,17 @@ from __future__ import annotations
 
 import numpy as np
 import streamlit as st
-
 from components.charts import line_chart
 from components.ui import (
     render_header,
     render_synthetic_banner,
     require_app_data,
 )
+
 from justiceclock.config import (
     ALL_GROUPS,
     CASE_NATURE,
+    CASE_NATURES,
     CASE_TYPE,
     CURVE_TIME_DAYS,
     FILING_YEAR,
@@ -45,7 +46,7 @@ with filters[1]:
 
 survival_rows = overall_curves[
     (overall_curves[FILING_YEAR].astype(int) == int(selected_year))
-    & (overall_curves[CASE_NATURE].isin(["civil", "criminal"]))
+    & (overall_curves[CASE_NATURE].isin(CASE_NATURES))
     & (overall_curves[CASE_TYPE] == selected_type)
 ].copy()
 if survival_rows.empty:
@@ -64,9 +65,7 @@ else:
     figure.update_yaxes(range=[0, 1], tickformat=".0%")
     st.plotly_chart(figure, use_container_width=True)
 
-    three_year = survival_rows[
-        np.isclose(survival_rows[CURVE_TIME_DAYS], 1092)
-    ]
+    three_year = survival_rows[np.isclose(survival_rows[CURVE_TIME_DAYS], 1092)]
     if not three_year.empty:
         remaining = {
             row[CASE_NATURE]: row[SURVIVAL_PROBABILITY]

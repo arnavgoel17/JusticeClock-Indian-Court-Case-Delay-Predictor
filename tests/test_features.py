@@ -64,6 +64,7 @@ def test_workload_counts_only_strictly_earlier_filings_at_same_court() -> None:
         zip(
             output.get_column(CASE_ID).to_list(),
             output.get_column(COURT_WORKLOAD_AT_FILING).to_list(),
+            strict=True,
         )
     )
 

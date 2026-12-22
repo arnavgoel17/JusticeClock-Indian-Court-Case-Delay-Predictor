@@ -103,7 +103,9 @@ def clean_cases(
         pl.col(FILING_DATE) > pl.lit(dataset_end_date, dtype=pl.Date)
     ).fill_null(False) | (
         pl.col(DECISION_DATE) > pl.lit(dataset_end_date, dtype=pl.Date)
-    ).fill_null(False)
+    ).fill_null(
+        False
+    )
     decision_before_filing = (
         pl.col(DECISION_DATE).is_not_null()
         & (pl.col(DECISION_DATE) < pl.col(FILING_DATE))

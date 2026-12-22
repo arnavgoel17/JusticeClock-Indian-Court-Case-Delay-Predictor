@@ -62,7 +62,7 @@
 - [Explainable AI](#-explainable-ai)
 - [Generative AI](#-generative-ai-and-rag-assistant)
 - [Backend Architecture](#-backend-and-api-architecture)
-- [Project Structure](#-proposed-project-structure)
+- [Project Structure](#-project-structure)
 - [Getting Started](#-getting-started)
 - [Deployment](#-deployment-strategy)
 - [Development Roadmap](#-development-roadmap)
@@ -749,70 +749,81 @@ The proposed FastAPI backend will provide a modular interface between the fronte
 
 ---
 
-## 📁 Proposed Project Structure
+## 📁 Project Structure
 
-The following structure represents the target modular architecture, not necessarily the current repository layout.
+The current prototype separates data processing, training, inference, application services, and visualization into focused modules. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for module responsibilities and data flow.
 
 ```text
 JusticeClock/
 │
-├── frontend/
-│   ├── public/
-│   ├── src/
-│   │   ├── components/
-│   │   ├── pages/
-│   │   ├── layouts/
-│   │   ├── hooks/
-│   │   ├── services/
-│   │   ├── types/
-│   │   └── utils/
-│   └── package.json
-│
-├── backend/
-│   ├── app/
-│   │   ├── api/
-│   │   ├── core/
-│   │   ├── schemas/
-│   │   ├── services/
-│   │   ├── database/
-│   │   └── main.py
-│   └── tests/
-│
-├── ml/
-│   ├── preprocessing/
-│   ├── features/
-│   ├── training/
-│   ├── evaluation/
-│   ├── inference/
-│   └── explainability/
+├── app/
+│   ├── .streamlit/config.toml
+│   ├── Home.py
+│   ├── components/
+│   │   ├── __init__.py
+│   │   ├── charts.py
+│   │   └── ui.py
+│   └── pages/
+│       ├── 1_Case_Predictor.py
+│       ├── 2_District_Explorer.py
+│       ├── 3_Insights.py
+│       └── 4_About_Ethics.py
 │
 ├── data/
 │   ├── raw/
 │   ├── processed/
+│   ├── app/
 │   └── sample/
 │
-├── notebooks/
-├── configs/
-├── scripts/
-├── tests/
 ├── docs/
-├── artifacts/
+│   └── ARCHITECTURE.md
 │
-├── .github/
-│   ├── ISSUE_TEMPLATE/
-│   ├── workflows/
-│   └── PULL_REQUEST_TEMPLATE.md
+├── models/
+├── notebooks/
+├── reports/
+│   └── figures/
 │
-├── .env.example
-├── .gitignore
-├── Dockerfile
-├── docker-compose.yml
+├── scripts/
+│   ├── build_dataset.py
+│   ├── export_app_data.py
+│   ├── make_sample_data.py
+│   └── train.py
+│
+├── src/justiceclock/
+│   ├── __init__.py
+│   ├── api.py
+│   ├── clean.py
+│   ├── config.py
+│   ├── dataset.py
+│   ├── eda.py
+│   ├── evaluate.py
+│   ├── explain.py
+│   ├── export.py
+│   ├── features.py
+│   ├── inference.py
+│   ├── load.py
+│   ├── model.py
+│   ├── sample_data.py
+│   ├── training.py
+│   ├── utils.py
+│   └── visualization.py
+│
+├── tests/
+│   ├── test_api.py
+│   ├── test_clean.py
+│   ├── test_config.py
+│   ├── test_eda.py
+│   ├── test_evaluate.py
+│   ├── test_explain.py
+│   ├── test_features.py
+│   ├── test_inference.py
+│   ├── test_model.py
+│   └── test_utils.py
+│
+├── .pre-commit-config.yaml
 ├── pyproject.toml
 ├── requirements.txt
 ├── README.md
-├── CONTRIBUTING.md
-├── CODE_OF_CONDUCT.md
-├── SECURITY.md
 └── LICENSE
 ```
 
@@ -970,6 +981,18 @@ Hosting selection will depend on model size, RAM requirements, request volume, s
 | Data Validation | Pandera |
 | Code Quality | Ruff |
 | Security Scanning | Dependency audit tools |
+
+### Local Quality Checks
+
+```bash
+ruff check .
+black --check .
+pytest
+pre-commit install
+pre-commit run --all-files
+```
+
+Ruff and Black settings live in `pyproject.toml`, and pre-commit hooks are configured in `.pre-commit-config.yaml`.
 
 ### Quality Standards
 

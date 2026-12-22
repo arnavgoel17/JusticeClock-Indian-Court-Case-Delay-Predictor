@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import pandas as pd
 import streamlit as st
-
 from components.ui import (
     render_header,
     render_synthetic_banner,
@@ -25,18 +24,15 @@ render_header(
 render_synthetic_banner(summary)
 
 st.markdown("### Data source")
-st.markdown(
-    """
+st.markdown("""
     JusticeClock is designed around the anonymized lower-court case data published by
     **Development Data Lab** at [devdatalab.org/judicial-data](https://devdatalab.org/judicial-data).
     The source is licensed **CC BY-NC-SA 4.0**: provide attribution, use it for
     non-commercial purposes, and share adaptations under the same license.
-    """
-)
+    """)
 
 st.markdown("### Methodology")
-st.markdown(
-    """
+st.markdown("""
     - A decided case's duration is the number of days from filing to decision.
     - A pending case is right-censored at the dataset end date; it is retained rather
       than treated as if it had already resolved.
@@ -44,8 +40,7 @@ st.markdown(
       years only; later years are held out for evaluation.
     - The app shows survival probability (probability the case remains pending) and
       compares the selected profile with historical district curves.
-    """
-)
+    """)
 
 model_metrics = summary.get("model_metrics", {})
 if model_metrics:
@@ -85,8 +80,7 @@ else:
     st.info("Model evaluation metrics have not been exported.")
 
 st.markdown("### Limitations and ethics")
-st.markdown(
-    """
+st.markdown("""
     - The first release is scoped to Rajasthan and a limited filing-year cohort; results
       may not generalize to other courts, places, or time periods.
     - Court records may reflect historical institutional delays and unequal access.
@@ -97,8 +91,7 @@ st.markdown(
       explanation may not decompose the selected best model's estimate.
     - Synthetic demo data is only for testing software behavior and must never be
       presented as evidence about real cases.
-    """
-)
+    """)
 
 st.error(
     "JusticeClock is a research tool based on historical patterns. It is not legal advice "

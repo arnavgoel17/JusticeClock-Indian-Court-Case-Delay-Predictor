@@ -20,7 +20,6 @@ from sklearn.impute import SimpleImputer
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
 from sksurv.ensemble import RandomSurvivalForest
 from sksurv.metrics import concordance_index_censored
-from sksurv.util import Surv
 
 from justiceclock.config import (
     CATEGORICAL_FEATURES,
@@ -31,6 +30,7 @@ from justiceclock.config import (
     NUMERIC_FEATURES,
     RANDOM_SEED,
 )
+from justiceclock.evaluate import make_survival_target
 from justiceclock.features import fit_one_hot_encoder, one_hot_encode
 
 LOGGER = logging.getLogger(__name__)
@@ -82,11 +82,15 @@ class SurvivalPreprocessor:
         numeric = self.numeric_scaler.transform(
             self.numeric_imputer.transform(_numeric_feature_matrix(cases))
         )
-        categorical = one_hot_encode(
-            cases,
-            self.categorical_encoder,
-            CATEGORICAL_FEATURES,
-        ).to_numpy().astype(np.float64, copy=False)
+        categorical = (
+            one_hot_encode(
+                cases,
+                self.categorical_encoder,
+                CATEGORICAL_FEATURES,
+            )
+            .to_numpy()
+            .astype(np.float64, copy=False)
+        )
         matrix = np.column_stack((numeric, categorical))
         return pd.DataFrame(matrix, columns=self.feature_names)
 
@@ -164,7 +168,9 @@ def time_based_split(
         raise ValueError("Filing years must not be missing for a chronological split.")
     years = frame.get_column(FILING_YEAR).drop_nulls().unique().sort().to_list()
     if len(years) < 2:
-        raise ValueError("A time-based split requires at least two distinct filing years.")
+        raise ValueError(
+            "A time-based split requires at least two distinct filing years."
+        )
     cutoff = int(test_start_year if test_start_year is not None else years[-1])
     train_years = tuple(int(year) for year in years if int(year) < cutoff)
     test_years = tuple(int(year) for year in years if int(year) >= cutoff)
@@ -178,7 +184,9 @@ def time_based_split(
     if train.height == 0 or test.height == 0:
         raise ValueError("Time-based split produced an empty train or test cohort.")
     if train.get_column(FILING_YEAR).max() >= test.get_column(FILING_YEAR).min():
-        raise RuntimeError("Time split invariant failed: training is not strictly earlier.")
+        raise RuntimeError(
+            "Time split invariant failed: training is not strictly earlier."
+        )
     return TimeSplit(train, test, cutoff, train_years, test_years)
 
 
@@ -196,7 +204,9 @@ def extract_survival_targets(cases: pl.DataFrame) -> tuple[np.ndarray, np.ndarra
     if not np.isfinite(durations).all() or (durations < 0).any():
         raise ValueError("Cleaned durations must be finite and nonnegative.")
     if not np.isin(events_raw, [0, 1]).all():
-        raise ValueError("Event indicators must contain only 0 (censored) or 1 (decided).")
+        raise ValueError(
+            "Event indicators must contain only 0 (censored) or 1 (decided)."
+        )
     zero_count = int((durations == 0).sum())
     if zero_count:
         LOGGER.warning(
@@ -206,11 +216,6 @@ def extract_survival_targets(cases: pl.DataFrame) -> tuple[np.ndarray, np.ndarra
         )
         durations = np.maximum(durations, MODEL_DURATION_FLOOR_DAYS)
     return durations, events_raw.astype(bool)
-
-
-def _survival_target(durations: np.ndarray, events: np.ndarray) -> np.ndarray:
-    """Create the structured target required by scikit-survival."""
-    return Surv.from_arrays(event=events, time=durations)
 
 
 def aft_label_bounds(
@@ -353,7 +358,7 @@ def fit_random_survival_forest(
         n_jobs=-1,
         random_state=random_state,
     )
-    model.fit(features.to_numpy(), _survival_target(durations, events))
+    model.fit(features.to_numpy(), make_survival_target(durations, events))
     return model
 
 
@@ -404,12 +409,16 @@ def predict_risk_scores(
     if model_type == "cox_ph":
         if not isinstance(model, CoxPHFitter):
             raise TypeError("cox_ph prediction requires a CoxPHFitter.")
-        return model.predict_partial_hazard(
-            features.loc[:, model.params_.index]
-        ).to_numpy().ravel()
+        return (
+            model.predict_partial_hazard(features.loc[:, model.params_.index])
+            .to_numpy()
+            .ravel()
+        )
     if model_type == "random_survival_forest":
         if not isinstance(model, RandomSurvivalForest):
-            raise TypeError("random_survival_forest prediction requires its fitted estimator.")
+            raise TypeError(
+                "random_survival_forest prediction requires its fitted estimator."
+            )
         return model.predict(features.to_numpy())
     if model_type == "xgboost_aft":
         if not isinstance(model, XGBoostAFTModel):
@@ -436,13 +445,19 @@ def predict_survival_probabilities(
     if model_type == "cox_ph":
         if not isinstance(model, CoxPHFitter):
             raise TypeError("cox_ph prediction requires a CoxPHFitter.")
-        return model.predict_survival_function(
-            features.loc[:, model.params_.index],
-            times=times,
-        ).to_numpy().T
+        return (
+            model.predict_survival_function(
+                features.loc[:, model.params_.index],
+                times=times,
+            )
+            .to_numpy()
+            .T
+        )
     if model_type == "random_survival_forest":
         if not isinstance(model, RandomSurvivalForest):
-            raise TypeError("random_survival_forest prediction requires its fitted estimator.")
+            raise TypeError(
+                "random_survival_forest prediction requires its fitted estimator."
+            )
         functions = model.predict_survival_function(features.to_numpy())
         return np.vstack([function(times) for function in functions])
     if model_type == "xgboost_aft":

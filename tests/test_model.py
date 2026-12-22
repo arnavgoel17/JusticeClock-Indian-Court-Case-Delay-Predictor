@@ -24,9 +24,10 @@ def test_time_split_holds_out_latest_filing_years() -> None:
 
     assert split.train_years == (2010, 2011)
     assert split.test_years == (2012,)
-    assert split.train.get_column(FILING_YEAR).max() < split.test.get_column(
-        FILING_YEAR
-    ).min()
+    assert (
+        split.train.get_column(FILING_YEAR).max()
+        < split.test.get_column(FILING_YEAR).min()
+    )
 
 
 def test_time_split_requires_distinct_train_and_test_years() -> None:
