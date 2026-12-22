@@ -101,6 +101,16 @@ helper returns a `CasePrediction` dataclass with the time grid, survival curve,
 median crossing time, resolution probabilities at 1, 2, and 3 years, and the
 local SHAP summary.
 
+## Interface screenshots
+
+| Page | Screenshot |
+|---|---|
+| Home | ![Home page](screenshots/home.png) |
+| Case Predictor | ![Case Predictor results](screenshots/case_predictor.png) |
+| District Explorer | ![District Explorer](screenshots/district_explorer.png) |
+| Insights | ![Insights](screenshots/insights.png) |
+| About & Ethics | ![About and Ethics](screenshots/about_ethics.png) |
+
 ## Testing and quality tools
 
 - `pytest` discovers tests in `tests/` with `pythonpath = ["src"]` from
